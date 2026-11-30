@@ -13,4 +13,5 @@ typedef struct {
 
 void cloud_logger_start(void);
 bool cloud_logger_busy(void);
+uint32_t cloud_logger_run_id(void);
 void cloud_logger_update(bool motor_safe, const cloud_sample_t *sample);

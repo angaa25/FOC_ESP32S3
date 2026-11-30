@@ -39,7 +39,7 @@ typedef struct {
 static cloud_row_t s_rows[CLOUD_ROWS];
 static uint32_t s_count;
 static uint32_t s_last_sample_ms;
-static uint32_t s_run_id;
+static volatile uint32_t s_run_id;
 static cloud_sample_t s_sum;
 static uint32_t s_sum_count;
 static bool s_capturing;
@@ -199,6 +199,11 @@ void cloud_logger_start(void)
 bool cloud_logger_busy(void)
 {
     return s_pending;
+}
+
+uint32_t cloud_logger_run_id(void)
+{
+    return s_run_id;
 }
 
 void cloud_logger_update(bool motor_safe, const cloud_sample_t *sample)
