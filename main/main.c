@@ -33,6 +33,7 @@
 #include "esp_log.h"
 #include "esp_attr.h"
 #include "ota_update.h"
+#include "cloud_logger.h"
 
 /* ============================ CONFIGURACION ============================ */
 
@@ -249,6 +250,7 @@ static volatile float    g_off_a = 2048.0f, g_off_b = 2048.0f;   /* offsets de l
 static volatile float g_sref, g_ia, g_ib, g_ic, g_speed, g_theta, g_vbus, g_temp;
 static volatile float g_ia_rms, g_ib_rms, g_ic_rms;
 static volatile float g_iq_cmd;
+static volatile float g_id, g_id_ref, g_iq, g_iq_ref, g_modulation;
 static volatile uint32_t g_wave_dropped;
 
 /* ---------------- Utilidades ---------------- */
@@ -675,6 +677,7 @@ static void control_task(void *arg)
                 set_duty(0.5f, 0.5f, 0.5f); drv_enable(true);
                 st = ST_IDLE; ref_state = REF_READY;
             } else if (st == ST_IDLE && start_event && !ota_update_requested() &&
+                       !cloud_logger_busy() &&
                        vbus >= VBUS_MIN &&
                        pot_target > SPEED_ZERO_TARGET_RADS) {
                 pi_reset(&pi_id); pi_reset(&pi_iq); pi_reset(&pi_w);
@@ -923,6 +926,9 @@ static void control_task(void *arg)
         g_sref = spd_tgt; g_ia = ia; g_ib = ib; g_ic = ic;
         g_speed = w_f; g_theta = th; g_vbus = vbus; g_temp = temp;
         g_iq_cmd = iq_cmd;
+        g_id = id_meas; g_id_ref = id_ref_sample;
+        g_iq = iq_meas; g_iq_ref = iq_ref_sample;
+        g_modulation = modulation_sample;
 
         /* Cada quinto tick FOC (10 kHz) encola una muestra (2 kHz); nunca espera UART. */
         if (++wave_div >= (F_CTRL / WAVE_TELEM_HZ)) {
@@ -994,6 +1000,16 @@ static void telemetry_task(void *arg)
                        (g_state == ST_FAULT) ? LED_ON_LEVEL : !LED_ON_LEVEL);
 
         uart_send_status();
+        cloud_sample_t cloud_sample = {
+            .speed = g_speed, .speed_ref = g_sref,
+            .ia_rms = g_ia_rms, .ib_rms = g_ib_rms, .ic_rms = g_ic_rms,
+            .vbus = g_vbus, .temperature = g_temp,
+            .id = g_id, .id_ref = g_id_ref, .iq = g_iq, .iq_ref = g_iq_ref,
+            .iq_request = g_iq_cmd, .modulation = g_modulation,
+            .state = g_state, .ref_state = g_ref_state, .fault = g_fault,
+        };
+        cloud_logger_update((g_state == ST_IDLE || g_state == ST_FAULT) &&
+                            fabsf(g_speed) < 5.0f, &cloud_sample);
         (void)n;
     }
 }
@@ -1042,4 +1058,5 @@ void app_main(void)
     xTaskCreatePinnedToCore(telemetry_task, "telem", 4096, NULL, 3, NULL, 0);
     xTaskCreatePinnedToCore(waveform_tx_task, "wave_tx", 4096, NULL, 4, NULL, 0);
     ota_update_start();
+    cloud_logger_start();
 }
