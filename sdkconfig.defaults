@@ -1,0 +1,28 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# Consola por UART0 (puente USB-UART de la placa) a 921600, igual que FOC_Panel.m
+# Si usas el USB nativo del S3, cambia a CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y y quita las 2 lineas de abajo
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+# CPU a 240 MHz
+CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240=y
+
+# Tick de FreeRTOS a 1 kHz (el lazo rapido usa gptimer, no el tick)
+CONFIG_FREERTOS_HZ=1000
+
+# Funciones de ISR/timer en IRAM
+CONFIG_GPTIMER_ISR_IRAM_SAFE=y
+CONFIG_ADC_CONTINUOUS_ISR_IRAM_SAFE=y
+
+# Watchdog de tareas: se mantiene activo. La tarea de control duerme en ulTaskNotifyTake,
+# asi que la tarea idle del nucleo 1 sigue corriendo si el lazo cabe en el periodo.
+CONFIG_ESP_TASK_WDT_EN=y
+
+# OTA: particiones duales + validacion/rollback de imagen nueva
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_ota.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
