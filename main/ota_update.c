@@ -20,7 +20,7 @@
 
 #define OTA_VERSION_URL "https://raw.githubusercontent.com/angaa25/FOC_ESP32S3/main/ota/version.txt"
 #define OTA_IMAGE_URL   "https://raw.githubusercontent.com/angaa25/FOC_ESP32S3/main/ota/FOC_ESP32S3.bin"
-#define OTA_FW_VERSION  1
+#define OTA_FW_VERSION  2
 #define OTA_WIFI_NS     "net_cfg"
 #define OTA_WIFI_SSID   "ssid"
 #define OTA_WIFI_PASS   "pass"
