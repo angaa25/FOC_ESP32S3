@@ -1,6 +1,6 @@
 # FOC ESP32-S3: instalación inicial y OTA desde GitHub
 
-El firmware consulta cada 30 segundos el archivo `ota/version.txt` de este repositorio. Si contiene un número mayor que `OTA_FW_VERSION` en `main/ota_update.c`, descarga `ota/FOC_ESP32S3.bin` por HTTPS verificado. Solo inicia la instalación con el motor en `ST_IDLE` y velocidad menor que 5 rad/s. Mientras espera, no acepta un nuevo arranque. Un fallo de descarga deja activo el firmware anterior; el bootloader puede revertir una imagen nueva que no complete el arranque. La tabla OTA cabe en 4 MB; el registro de arranque de tu placa detectó 16 MB físicos.
+Cada cinco minutos el firmware consulta la versión publicada mediante la API HTTPS de GitHub. Si es mayor que `OTA_FW_VERSION` en `main/ota_update.c`, descarga la imagen versionada `ota/releases/vN/FOC_ESP32S3.bin` por HTTPS. Solo instala con el motor en `ST_IDLE` y velocidad menor que 5 rad/s; mientras espera no acepta un nuevo arranque. Un fallo conserva el firmware anterior; el bootloader puede revertir una imagen nueva que no complete el arranque. La tabla OTA cabe en 4 MB; el registro de arranque de tu placa detectó 16 MB físicos.
 
 OTA actualiza el firmware, no proporciona control remoto de Start/Stop ni de velocidad. No se instala mientras el motor esté en marcha.
 
@@ -38,11 +38,10 @@ Después reinicia. Al llegar a reposo, el firmware confirma la imagen y conecta 
 
 ## Publicar una versión OTA posterior
 
-1. Incrementa `OTA_FW_VERSION` en `main/ota_update.c`.
+1. Incrementa `OTA_FW_VERSION` en `main/ota_update.c` y cambia `ota/version.txt` al mismo número.
 2. Compila con `idf.py build`.
-3. Copia `build/FOC.bin` a `ota/FOC_ESP32S3.bin`.
-4. Cambia `ota/version.txt` al mismo entero que `OTA_FW_VERSION`.
-5. Sube los cambios al branch `main`. El ESP32 verificará la nueva versión y esperará a que el motor esté en reposo.
+3. Copia `build/FOC.bin` a `ota/FOC_ESP32S3.bin` y a una ruta nueva `ota/releases/vN/FOC_ESP32S3.bin` (N es la versión).
+4. Sube los cambios al branch `main`. El ESP32 verificará la versión nueva y esperará a que el motor esté en reposo.
 
 La primera instalación usa `ota/FOC_ESP32S3_bootstrap_v1.bin`; al provisionar Wi-Fi, la placa encuentra v2 en GitHub y ejecuta una actualización OTA estando en reposo.
 

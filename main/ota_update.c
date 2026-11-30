@@ -1,6 +1,7 @@
 #include "ota_update.h"
 
 #include <stdlib.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -17,9 +18,10 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "mbedtls/base64.h"
 
-#define OTA_VERSION_URL "https://raw.githubusercontent.com/angaa25/FOC_ESP32S3/main/ota/version.txt"
-#define OTA_IMAGE_URL   "https://raw.githubusercontent.com/angaa25/FOC_ESP32S3/main/ota/FOC_ESP32S3.bin"
+#define OTA_VERSION_URL "https://api.github.com/repos/angaa25/FOC_ESP32S3/contents/ota/version.txt?ref=main"
+#define OTA_IMAGE_URL_FMT "https://raw.githubusercontent.com/angaa25/FOC_ESP32S3/main/ota/releases/v%d/FOC_ESP32S3.bin"
 #define OTA_FW_VERSION  2
 #define OTA_WIFI_NS     "net_cfg"
 #define OTA_WIFI_SSID   "ssid"
@@ -92,7 +94,7 @@ static bool wifi_start_from_nvs(void)
 }
 
 typedef struct {
-    char body[32];
+    char body[2048];
     size_t used;
 } version_body_t;
 
@@ -116,6 +118,8 @@ static int fetch_latest_version(void)
         .url = OTA_VERSION_URL,
         .event_handler = version_http_event,
         .user_data = &body,
+        .user_agent = "FOC-ESP32S3-OTA/1.0",
+        .username = NULL,
         .crt_bundle_attach = esp_crt_bundle_attach,
         .timeout_ms = 10000,
         .buffer_size = 512,
@@ -124,13 +128,36 @@ static int fetch_latest_version(void)
     };
     esp_http_client_handle_t client = esp_http_client_init(&cfg);
     if (client == NULL) return -1;
+    (void)esp_http_client_set_header(client, "Accept", "application/vnd.github+json");
     esp_err_t err = esp_http_client_perform(client);
     int status = esp_http_client_get_status_code(client);
     esp_http_client_cleanup(client);
     if (err != ESP_OK || status != 200 || body.used == 0) return -1;
+    char *content_key = strstr(body.body, "\"content\"");
+    if (content_key == NULL) return -1;
+    char *p = strchr(content_key, ':');
+    if (p == NULL) return -1;
+    while (*++p && isspace((unsigned char)*p)) { }
+    if (*p++ != '"') return -1;
+    unsigned char encoded[64] = {0}, decoded[24] = {0};
+    size_t enc_len = 0;
+    while (*p && *p != '"' && enc_len < sizeof(encoded)) {
+        if (*p == '\\') {
+            ++p;
+            if (*p == '\0') break;
+            if (*p != 'n' && *p != 'r' && *p != 't') encoded[enc_len++] = (unsigned char)*p;
+            ++p;
+        } else {
+            if (!isspace((unsigned char)*p)) encoded[enc_len++] = (unsigned char)*p;
+            ++p;
+        }
+    }
+    size_t decoded_len = 0;
+    if (mbedtls_base64_decode(decoded, sizeof(decoded) - 1, &decoded_len, encoded, enc_len) != 0) return -1;
+    decoded[decoded_len] = '\0';
     char *end = NULL;
-    long version = strtol(body.body, &end, 10);
-    if (end == body.body || version < 0 || version > 1000000) return -1;
+    long version = strtol((char *)decoded, &end, 10);
+    if (end == (char *)decoded || version < 0 || version > 1000000) return -1;
     return (int)version;
 }
 
@@ -148,8 +175,8 @@ static void ota_task(void *arg)
             s_update_requested = true;
             while (!s_motor_safe) vTaskDelay(pdMS_TO_TICKS(100));
 
-            char image_url[192];
-            (void)snprintf(image_url, sizeof(image_url), "%s?version=%d", OTA_IMAGE_URL, latest);
+            char image_url[224];
+            (void)snprintf(image_url, sizeof(image_url), OTA_IMAGE_URL_FMT, latest);
             esp_http_client_config_t http_cfg = {
                 .url = image_url,
                 .crt_bundle_attach = esp_crt_bundle_attach,
@@ -171,7 +198,7 @@ static void ota_task(void *arg)
             vTaskDelay(pdMS_TO_TICKS(5000));
         } else {
             if (latest >= 0) ESP_LOGI(TAG, "Firmware actual v%d", OTA_FW_VERSION);
-            vTaskDelay(pdMS_TO_TICKS(30000));
+            vTaskDelay(pdMS_TO_TICKS(300000));
         }
     }
 }
