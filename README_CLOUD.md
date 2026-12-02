@@ -4,7 +4,7 @@ El firmware guarda una muestra cada 200 ms mientras el estado está en marcha. A
 
 La nube muestra tendencias; no es un osciloscopio ni transmite las corrientes instantáneas a 2 kHz. Para revisar las senoidales y transitorios rápidos, conserva el CSV del monitor UART.
 
-## 1. Crear los canales privados de registro
+## 1. Crear dos canales privados
 
 En ThingSpeak crea dos canales y deja ambos privados. Anota el ID del canal y su **Write API Key**. No subas estas claves al repositorio ni las pegues en un issue.
 
@@ -50,41 +50,20 @@ python -m esptool --chip esp32s3 --port COM15 write-flash 0x9000 wifi_nvs.bin
 
 Esto reemplaza el contenido previo de NVS, así que el binario debe incluir las credenciales actuales de Wi-Fi además de las claves ThingSpeak.
 
-## 3. Preparar el control remoto
-
-Para iniciar el perfil desde la página, crea un tercer canal privado y una app TalkBack en ThingSpeak. En el canal de estado configura:
-
-1. `Estado` (0 reposo, 1 preparando, 2 prueba en curso, 3 subiendo, 4 terminada, 5 rechazada, 6 falla, 7 detenida)
-2. `Tiempo transcurrido (s)`
-3. `Tiempo restante (s)`
-4. `Velocidad (rad/s)`
-5. `Referencia (rad/s)`
-6. `Código de falla`
-7. `Subida pendiente`
-
-En la app TalkBack copia su ID y API Key. Vuelve a ejecutar `provision_wifi.py` y acepta configurar el control remoto; ingresa el ID del canal de estado, su Write API Key, y los datos de TalkBack. El script genera un solo `wifi_nvs.bin` con el Wi-Fi, los dos canales de resultados y la configuración remota. Reescribe NVS por USB una vez con ese archivo.
-
-El canal de estado debe ser diferente de los dos canales de registro. La página necesita el ID y la Read API Key de ese canal privado, además de las credenciales de lectura y TalkBack. Se introducen en el navegador y no se almacenan.
-
-## 4. Iniciar y monitorear desde la página
+## 3. Abrir el panel de historial
 
 El panel estático se publica en:
 
 `https://angaa25.github.io/FOC_ESP32S3/`
 
-Introduce los IDs/Read API Keys de los dos canales de registro, el ID/Read API Key del canal de estado y el ID/API Key de TalkBack. La página muestra si el ESP32 ha publicado estado recientemente. **Iniciar prueba** coloca un comando en TalkBack; el firmware lo acepta solo si tiene Wi-Fi, hora SNTP válida, está en reposo, sin falla ni actualización OTA y logra confirmar el estado en ThingSpeak. La cuenta regresiva empieza con esa confirmación, incluye la calibración/alineación y cubre el perfil de 30 segundos. **Paro remoto / reset** envía la orden al ESP32.
-
-Al finalizar, el firmware carga los dos registros a ThingSpeak. La página espera que terminen las cargas y presenta automáticamente velocidad, corrientes RMS, Id e Iq en las cuatro gráficas. **Cargar último registro** sigue disponible para consultar manualmente.
-
-El ESP32 debe quedar alimentado y conectado al Wi-Fi para recibir la orden; el botón de la web inicia el motor, no puede encender eléctricamente la placa.
+Introduce ambos ID y Read API Keys, y pulsa **Cargar prueba**. El panel encuentra el último identificador de corrida compartido por ambos canales y presenta velocidad, corrientes RMS, Id e Iq en cuatro gráficas. Puede tardar unos segundos después de detener el motor mientras se completa la subida.
 
 Si GitHub Pages aún no está habilitado para el repositorio, en **Settings → Pages → Build and deployment** selecciona **GitHub Actions** y ejecuta el workflow `Deploy FOC cloud dashboard`.
 
-## Límites de registro y tiempos de la nube
+## Límites de registro
 
 - Frecuencia de nube: 5 muestras/s; el flujo UART local mantiene su frecuencia propia.
 - Buffer máximo: 900 muestras por corrida; sin tarjeta SD ni escritura flash durante la prueba.
 - La subida inicia solo con el motor parado (reposo o falla) y Wi-Fi conectado.
 - Si una corrida excede el buffer, las gráficas identifican la corrida, pero el registro queda truncado al final.
 - Las llamadas bulk escriben muchos puntos en una solicitud; ThingSpeak limita cada solicitud gratuita a 960 puntos y requiere 15 s entre solicitudes sucesivas al mismo canal.
-- En la licencia gratuita, ThingSpeak acepta una escritura por canal cada 15 s; el estado remoto se actualiza con ese límite y el panel descuenta el tiempo entre muestras.

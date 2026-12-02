@@ -33,7 +33,6 @@ def main() -> int:
         print("Ingresa ambos ID de canal o deja ambos vacíos.", file=sys.stderr)
         return 1
     cloud_config = None
-    remote_config = None
     if channel_a_text:
         try:
             channel_a = int(channel_a_text, 10)
@@ -52,33 +51,6 @@ def main() -> int:
             return 1
         cloud_config = (channel_a, channel_b, key_a, key_b)
 
-    enable_remote = input("Configurar arranque/paro remoto por ThingSpeak TalkBack? [s/N]: ").strip().lower()
-    if enable_remote in {"s", "si", "sí", "y", "yes"}:
-        if not cloud_config:
-            print("El control web con resultados requiere configurar primero los dos canales de registro.", file=sys.stderr)
-            return 1
-        status_channel_text = input("ID del canal privado de estado del ESP32: ").strip()
-        talkback_id_text = input("ID de la app ThingSpeak TalkBack: ").strip()
-        try:
-            status_channel = int(status_channel_text, 10)
-            talkback_id = int(talkback_id_text, 10)
-        except ValueError:
-            print("El canal de estado y el ID de TalkBack deben ser números enteros.", file=sys.stderr)
-            return 1
-        if status_channel <= 0 or talkback_id <= 0 or max(status_channel, talkback_id) > 0xFFFFFFFF:
-            print("Usa IDs positivos de 32 bits para el canal de estado y TalkBack.", file=sys.stderr)
-            return 1
-        if cloud_config and status_channel in cloud_config[:2]:
-            print("El canal de estado debe ser distinto a los dos canales de resultados.", file=sys.stderr)
-            return 1
-        status_write_key = getpass.getpass("Write API Key del canal de estado (no se muestra): ").strip()
-        talkback_key = getpass.getpass("TalkBack API Key (no se muestra): ").strip()
-        valid_key = lambda key: 1 <= len(key) <= 32 and key.isascii() and key.isalnum()
-        if not valid_key(status_write_key) or not valid_key(talkback_key):
-            print("Las API Keys deben ser alfanuméricas y de máximo 32 caracteres.", file=sys.stderr)
-            return 1
-        remote_config = (status_channel, status_write_key, talkback_id, talkback_key)
-
     try:
         with tempfile.TemporaryDirectory(prefix="foc_nvs_") as tmp:
             csv_path = Path(tmp) / "credentials.csv"
@@ -95,13 +67,6 @@ def main() -> int:
                     writer.writerow(("ch2", "data", "u32", channel_b))
                     writer.writerow(("key1", "data", "string", key_a))
                     writer.writerow(("key2", "data", "string", key_b))
-                if remote_config:
-                    status_channel, status_write_key, talkback_id, talkback_key = remote_config
-                    writer.writerow(("remote_cfg", "namespace", "", ""))
-                    writer.writerow(("st_ch", "data", "u32", status_channel))
-                    writer.writerow(("st_key", "data", "string", status_write_key))
-                    writer.writerow(("tb_id", "data", "u32", talkback_id))
-                    writer.writerow(("tb_key", "data", "string", talkback_key))
             subprocess.run(
                 [sys.executable, str(GENERATOR), "generate", str(csv_path), str(OUTPUT), "0x5000"],
                 check=True,
@@ -119,10 +84,6 @@ def main() -> int:
         print("Se guardaron localmente los dos canales y sus Write API Keys; no compartas wifi_nvs.bin.")
     else:
         print("Nube omitida: el firmware solo usará las credenciales Wi-Fi.")
-    if remote_config:
-        print("Se guardaron localmente TalkBack y el canal privado de estado; el binario NVS contiene claves secretas.")
-    else:
-        print("Control remoto omitido: el motor solo podrá iniciarse mediante los controles locales.")
     return 0
 
 

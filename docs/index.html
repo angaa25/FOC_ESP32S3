@@ -9,42 +9,25 @@
     :root{color-scheme:dark;--bg:#0b1120;--panel:#121c2d;--line:#28364b;--text:#e6edf7;--muted:#9aaac0;--cyan:#38bdf8;--amber:#ffb52e;--green:#43db87;--violet:#bc9cff;--red:#ff6b76}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17253b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 Segoe UI,Inter,system-ui,sans-serif}
     main{max-width:1800px;margin:auto;padding:22px clamp(14px,2vw,32px) 40px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.brand{display:flex;gap:14px;align-items:center}.mark{width:46px;height:46px;border:1px solid #36516d;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:22px;background:#15233a}.eyebrow{color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}.title{margin:2px 0;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em}.sub{color:var(--muted);margin:0}.badge{border:1px solid #35506a;background:#12243a;color:#b7dfff;border-radius:999px;padding:8px 12px;white-space:nowrap;font-size:13px}
-    .panel,.metric,.chart-card{background:linear-gradient(180deg,rgba(22,33,51,.97),rgba(15,24,39,.97));border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #02061738}.config{padding:16px;margin-bottom:14px}.config h2{font-size:16px;margin:0 0 12px}.config-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;align-items:end}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field input{width:100%;height:40px;border:1px solid #40516a;border-radius:8px;padding:0 11px;background:#0a1322;color:var(--text);outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38bdf822}button{height:40px;padding:0 17px;border:0;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#27364d}.danger{background:linear-gradient(135deg,#e34d60,#9f1239)}.help{color:var(--muted);font-size:12px;margin:11px 0 0}.notice{min-height:22px;margin:9px 1px 0;color:var(--muted);font-size:13px}.notice.error{color:#ff9ca4}.notice.ok{color:#7ce5a9}
-    .remote{padding:16px;margin-bottom:14px}.remote-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.remote h2{font-size:18px;margin:0}.online{border-radius:999px;padding:6px 11px;background:#253147;color:var(--muted);font-size:12px;font-weight:700}.online.yes{background:#123b30;color:#7ce5a9}.online.no{background:#4a1c2a;color:#ff9ca4}.remote-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.remote-stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0d1727}.remote-stat label{display:block;color:var(--muted);font-size:12px}.remote-stat strong{display:block;font-size:18px;margin-top:3px;font-variant-numeric:tabular-nums}.remote-actions{display:flex;gap:9px;flex-wrap:wrap}.remote-actions button{min-width:180px}.timer{font-size:clamp(25px,4vw,38px);font-weight:750;font-variant-numeric:tabular-nums;color:var(--cyan);margin:8px 0}.remote-note{font-size:12px;color:var(--muted);margin:9px 0 0}
+    .panel,.metric,.chart-card{background:linear-gradient(180deg,rgba(22,33,51,.97),rgba(15,24,39,.97));border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #02061738}.config{padding:16px;margin-bottom:14px}.config h2{font-size:16px;margin:0 0 12px}.config-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;align-items:end}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field input{width:100%;height:40px;border:1px solid #40516a;border-radius:8px;padding:0 11px;background:#0a1322;color:var(--text);outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38bdf822}button{height:40px;padding:0 17px;border:0;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait}.help{color:var(--muted);font-size:12px;margin:11px 0 0}.notice{min-height:22px;margin:9px 1px 0;color:var(--muted);font-size:13px}.notice.error{color:#ff9ca4}.notice.ok{color:#7ce5a9}
     .metrics{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:10px;margin:14px 0}.metric{padding:12px 14px}.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}.metric .unit{color:var(--muted);font-size:12px;margin-left:4px;font-weight:500}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chart-card{padding:12px 14px 8px;min-width:0}.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}.chart-head h2{font-size:15px;margin:0}.chart-head span{font-size:11px;color:var(--muted)}canvas{width:100%;height:260px;display:block}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#c4d1e2;margin:5px 0 1px}.legend i{display:inline-block;width:17px;height:3px;border-radius:4px;vertical-align:middle;margin-right:5px}.foot{color:var(--muted);font-size:12px;margin:14px 2px}.latest{color:#dbeafe}
-    @media(max-width:1050px){.config-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.top{display:block}.badge{display:inline-block;margin-top:12px}.charts{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.remote-grid{grid-template-columns:1fr 1fr}canvas{height:220px}}
+    @media(max-width:1050px){.config-grid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.top{display:block}.badge{display:inline-block;margin-top:12px}.charts{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}canvas{height:220px}}
   </style>
 </head>
 <body>
 <main>
-  <header class="top"><div class="brand"><div class="mark">∿</div><div><div class="eyebrow">FOC · ESP32-S3</div><h1 class="title">Prueba remota y resultados</h1><p class="sub">Arranque desde la web, cuenta regresiva y registro de la corrida</p></div></div><div class="badge" id="runBadge">Esperando conexión</div></header>
+  <header class="top"><div class="brand"><div class="mark">∿</div><div><div class="eyebrow">FOC · ESP32-S3</div><h1 class="title">Historial de prueba</h1><p class="sub">Revisión de la última corrida guardada en ThingSpeak</p></div></div><div class="badge" id="runBadge">Sin datos cargados</div></header>
   <section class="panel config">
-    <h2>Configuración de ThingSpeak</h2>
+    <h2>Conectar canales</h2>
     <div class="config-grid">
       <div class="field"><label for="ch1">Canal velocidad / RMS</label><input id="ch1" inputmode="numeric" placeholder="ID del canal"></div>
-      <div class="field"><label for="key1">Read API Key canal 1</label><input id="key1" type="password" autocomplete="off" placeholder="Clave de lectura"></div>
+      <div class="field"><label for="key1">Read API Key (si es privado)</label><input id="key1" autocomplete="off" placeholder="Opcional"></div>
       <div class="field"><label for="ch2">Canal Id / Iq</label><input id="ch2" inputmode="numeric" placeholder="ID del canal"></div>
-      <div class="field"><label for="key2">Read API Key canal 2</label><input id="key2" type="password" autocomplete="off" placeholder="Clave de lectura"></div>
-      <div class="field"><label for="statusCh">Canal privado de estado</label><input id="statusCh" inputmode="numeric" placeholder="ID del canal"></div>
-      <div class="field"><label for="statusRead">Read API Key de estado</label><input id="statusRead" type="password" autocomplete="off" placeholder="Clave de lectura"></div>
-      <div class="field"><label for="talkbackId">ID de TalkBack</label><input id="talkbackId" inputmode="numeric" placeholder="ID de TalkBack"></div>
-      <div class="field"><label for="talkbackKey">TalkBack API Key</label><input id="talkbackKey" type="password" autocomplete="off" placeholder="Clave de TalkBack"></div>
-      <button id="loadBtn">Cargar último registro</button>
+      <div class="field"><label for="key2">Read API Key (si es privado)</label><input id="key2" autocomplete="off" placeholder="Opcional"></div>
+      <button id="loadBtn">Cargar prueba</button>
     </div>
-    <p class="help">Las claves se conservan solo en la memoria de esta pestaña y no se guardan. El canal de estado debe ser privado; TalkBack recibe los comandos y el ESP32 publica ahí su estado.</p>
+    <p class="help">Las claves de lectura se usan solo desde este navegador para consultar ThingSpeak; esta página no las guarda. El firmware carga los lotes cuando la prueba termina y el motor está detenido.</p>
     <div id="notice" class="notice" role="status"></div>
-  </section>
-  <section class="panel remote" aria-label="Control remoto de prueba">
-    <div class="remote-head"><h2>Control remoto</h2><span id="onlineBadge" class="online">Sin comprobar</span></div>
-    <div class="remote-grid">
-      <div class="remote-stat"><label>Estado del ESP32</label><strong id="deviceState">—</strong></div>
-      <div class="remote-stat"><label>Velocidad actual</label><strong id="deviceSpeed">—</strong></div>
-      <div class="remote-stat"><label>Referencia</label><strong id="deviceRef">—</strong></div>
-    </div>
-    <div class="timer" id="countdown">—</div>
-    <div class="remote-actions"><button id="startBtn" disabled>Iniciar prueba (30 s)</button><button id="stopBtn" class="danger" disabled>Paro remoto / reset</button></div>
-    <p class="remote-note">La página inicia el perfil configurado en el firmware (mitad de velocidad máxima; 30 s de prueba). El contador comienza cuando ThingSpeak confirma que el ESP32 aceptó el comando. El ESP32 debe permanecer encendido y conectado a Wi-Fi.</p>
-    <div id="remoteNotice" class="notice" role="status">Ingresa los IDs y las claves para comprobar el equipo.</div>
   </section>
   <section class="metrics" aria-label="Últimos valores">
     <div class="metric"><div class="label">Velocidad</div><div class="value" id="mSpeed">—<span class="unit">rad/s</span></div></div>
@@ -62,102 +45,69 @@
   </section>
   <p class="foot">Registro de tendencias, no oscilografía: la nube conserva una muestra cada 200 ms. Para revisar las senoidales de fase a alta frecuencia usa el CSV local del monitor UART.</p>
 </main>
-  <iframe id="talkbackSink" name="talkbackSink" title="" aria-hidden="true" style="display:none"></iframe>
 <script>
 const $=id=>document.getElementById(id), colors=['#38bdf8','#ffb52e','#43db87','#bc9cff'];
-let latestStatus=null,pendingStart=null,pendingStop=null,lastLoadedRun='',autoLoadBusy=false;
 function message(text,kind=''){const e=$('notice');e.textContent=text;e.className='notice '+kind;}
-function remoteMessage(text,kind=''){const e=$('remoteNotice');e.textContent=text;e.className='notice '+kind;}
 function num(v){const n=Number(v);return Number.isFinite(n)?n:null;}
-function field(feed,n,scale=1){const v=num(feed?.['field'+n]);return v===null?null:v/scale;}
-function makeQuery(id,key,extra={}){const q=new URLSearchParams({results:'100',status:'true',...extra});if(key)q.set('api_key',key);return `https://api.thingspeak.com/channels/${encodeURIComponent(id)}/feeds.json?${q}`;}
-async function fetchJson(url){const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error(`ThingSpeak respondió HTTP ${res.status}.`);return res.json();}
+function field(feed,n,scale=1){const v=num(feed['field'+n]);return v===null?null:v/scale;}
 async function fetchChannel(id,key){
-  const first=await fetchJson(makeQuery(id,key));if(!Array.isArray(first.feeds)||!first.feeds.length)throw new Error(`El canal ${id} no tiene datos o la clave de lectura no es válida.`);
-  let feeds=first.feeds;
-  if(feeds.length>=100){const firstTime=Date.parse(feeds[0].created_at);if(Number.isFinite(firstTime)){const end=new Date(firstTime-1000).toISOString().slice(0,19).replace('T',' ');const older=await fetchJson(makeQuery(id,key,{end,timezone:'UTC'}));if(Array.isArray(older.feeds))feeds=[...older.feeds,...feeds];}}
-  const unique=new Map(feeds.map(x=>[String(x.entry_id),x]));return [...unique.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at));
+  let url=`https://api.thingspeak.com/channels/${encodeURIComponent(id)}/feeds.json?results=900&status=true`;
+  if(key)url+=`&api_key=${encodeURIComponent(key)}`;
+  const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error(`ThingSpeak respondió HTTP ${res.status} para el canal ${id}.`);
+  const data=await res.json();if(!Array.isArray(data.feeds)||!data.feeds.length)throw new Error(`El canal ${id} no tiene datos o la clave de lectura no es válida.`);
+  return data.feeds;
 }
-function latestRun(feeds,target=''){
-  if(target){const rows=feeds.filter(x=>(x.status||'').trim().toLowerCase()===target.toLowerCase());return {id:target,rows};}
+function latestRun(feeds){
   for(let i=feeds.length-1;i>=0;i--){const s=(feeds[i].status||'').trim();if(/^r[0-9a-f]{8}$/i.test(s))return {id:s,rows:feeds.filter(x=>(x.status||'').trim()===s)};}
   return {id:'',rows:feeds};
 }
-function toSeries(rows){const valid=rows.map(r=>({feed:r,t:Date.parse(r.created_at)})).filter(x=>Number.isFinite(x.t));if(!valid.length)return [];const t0=valid[0].t;return valid.map(x=>({x:(x.t-t0)/1000,feed:x.feed}));}
-function draw(canvasId,series){
+function toSeries(rows){
+  const valid=rows.map(r=>({feed:r,t:Date.parse(r.created_at)})).filter(x=>Number.isFinite(x.t));
+  if(!valid.length)return [];
+  const t0=valid[0].t;return valid.map(x=>({x:(x.t-t0)/1000,feed:x.feed}));
+}
+function draw(canvasId,series,labels,yUnit){
   const canvas=$(canvasId),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(240,rect.width),h=Math.max(180,rect.height);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);
-  const pad={l:54,r:14,t:12,b:32},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b,points=series.flatMap(s=>s.values.filter(p=>p.y!==null).map(p=>p.y));
+  const pad={l:54,r:14,t:12,b:32},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+  const points=series.flatMap(s=>s.values.filter(p=>p.y!==null).map(p=>p.y));
   if(!points.length){c.fillStyle='#9aaac0';c.textAlign='center';c.fillText('Esperando datos',w/2,h/2);return;}
-  let ymin=Math.min(...points),ymax=Math.max(...points);if(ymin===ymax){ymin-=1;ymax+=1;}const extra=(ymax-ymin)*.1;ymin-=extra;ymax+=extra;const xmax=Math.max(.2,...series.flatMap(s=>s.values.map(p=>p.x)));
+  let ymin=Math.min(...points),ymax=Math.max(...points);if(ymin===ymax){ymin-=1;ymax+=1;}const extra=(ymax-ymin)*.1;ymin-=extra;ymax+=extra;
+  const xmax=Math.max(.2,...series.flatMap(s=>s.values.map(p=>p.x)));
   c.font='11px Segoe UI, sans-serif';c.lineWidth=1;c.strokeStyle='#28364b';c.fillStyle='#9aaac0';
   for(let i=0;i<=4;i++){const y=pad.t+ph*i/4,v=ymax-(ymax-ymin)*i/4;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.textAlign='right';c.textBaseline='middle';c.fillText(v.toFixed(Math.abs(ymax-ymin)<10?2:0),pad.l-8,y);}
   for(let i=0;i<=4;i++){const x=pad.l+pw*i/4;c.beginPath();c.moveTo(x,pad.t);c.lineTo(x,pad.t+ph);c.stroke();c.textAlign='center';c.textBaseline='top';c.fillText((xmax*i/4).toFixed(1),x,pad.t+ph+8);}
-  c.save();c.beginPath();c.rect(pad.l,pad.t,pw,ph);c.clip();series.forEach((s,idx)=>{c.beginPath();c.strokeStyle=colors[idx%colors.length];c.lineWidth=2;let started=false;for(const p of s.values){if(p.y===null){started=false;continue;}const x=pad.l+pw*p.x/xmax,y=pad.t+ph*(ymax-p.y)/(ymax-ymin);if(!started){c.moveTo(x,y);started=true;}else c.lineTo(x,y);}c.stroke();});c.restore();
+  c.save();c.beginPath();c.rect(pad.l,pad.t,pw,ph);c.clip();
+  series.forEach((s,idx)=>{c.beginPath();c.strokeStyle=colors[idx%colors.length];c.lineWidth=2;let started=false;for(const p of s.values){if(p.y===null){started=false;continue;}const x=pad.l+pw*p.x/xmax,y=pad.t+ph*(ymax-p.y)/(ymax-ymin);if(!started){c.moveTo(x,y);started=true;}else c.lineTo(x,y);}c.stroke();});c.restore();
 }
-function values(rows,n,scale=1){return rows.map(p=>({x:p.x,y:field(p.feed,n,scale)}));}
+function values(rows,fieldNo,scale=1){return rows.map(p=>({x:p.x,y:field(p.feed,fieldNo,scale)}));}
 function latestValue(rows,n,digits=2,scale=1){const v=rows.length?field(rows[rows.length-1].feed,n,scale):null;return v===null?'—':v.toFixed(digits);}
-async function load(targetRun=''){
+async function load(){
   const ids=[$('ch1').value.trim(),$('ch2').value.trim()],keys=[$('key1').value.trim(),$('key2').value.trim()];
-  if(!/^\d+$/.test(ids[0])||!/^\d+$/.test(ids[1])){message('Escribe los dos ID numéricos de canal.','error');return false;}
-  $('loadBtn').disabled=true;if(!targetRun)message('Consultando canales de resultados…');
+  if(!/^\d+$/.test(ids[0])||!/^\d+$/.test(ids[1])){message('Escribe los dos ID numéricos de canal.','error');return;}
+  $('loadBtn').disabled=true;message('Consultando los dos canales privados…');
   try{
     const [f1,f2]=await Promise.all([fetchChannel(ids[0],keys[0]),fetchChannel(ids[1],keys[1])]);
-    let run1=latestRun(f1,targetRun),run2=latestRun(f2,targetRun);
-    if(targetRun&&(!run1.rows.length||!run2.rows.length))throw new Error('El ESP32 aún está subiendo ambos canales.');
-    if(!targetRun&&run1.id&&run2.id&&run1.id!==run2.id)throw new Error('Los canales muestran pruebas distintas; revisa los IDs.');
-    const id=run1.id||run2.id,r1=run1.rows,r2=run2.rows,s1=toSeries(r1),s2=toSeries(r2);if(!s1.length||!s2.length)throw new Error('No hay filas completas para la prueba seleccionada.');
-    const duration=Math.min(s1.at(-1).x,s2.at(-1).x);$('runBadge').textContent=id?`Ensayo ${id}`:'Datos del canal';
+    const run1=latestRun(f1),run2=latestRun(f2);
+    if(run1.id&&run2.id&&run1.id!==run2.id)throw new Error('Los canales muestran pruebas distintas. Confirma que ambos IDs pertenezcan al mismo firmware.');
+    const id=run1.id||run2.id;let r1=run1.rows,r2=run2.rows;
+    if(id&&run1.id&&run2.id){r1=r1.filter(x=>(x.status||'').trim()===id);r2=r2.filter(x=>(x.status||'').trim()===id);}
+    const s1=toSeries(r1),s2=toSeries(r2);if(!s1.length||!s2.length)throw new Error('No hay filas completas para la prueba seleccionada.');
+    const x1=s1.at(-1).x,x2=s2.at(-1).x,duration=Math.min(x1,x2);
+    $('runBadge').textContent=id?`Ensayo ${id}`:'Datos del canal';
     $('mSpeed').innerHTML=`${latestValue(r1,1,2,10)}<span class="unit">rad/s</span>`;$('mRef').innerHTML=`${latestValue(r1,2,2,10)}<span class="unit">rad/s</span>`;
     $('mBus').innerHTML=`${latestValue(r1,6,2,100)}<span class="unit">V</span>`;$('mTemp').innerHTML=`${latestValue(r1,7,1,10)}<span class="unit">°C</span>`;
-    const fault=Number(latestValue(r1,8,0));$('mFault').textContent=fault===0?'Sin falla':`Código ${fault}`;$('mCount').textContent=`${Math.min(r1.length,r2.length)} · ${duration.toFixed(1)} s`;
-    draw('speed',[{values:values(s1,1,10)},{values:values(s1,2,10)}]);draw('rms',[{values:values(s1,3,1000)},{values:values(s1,4,1000)},{values:values(s1,5,1000)}]);
-    draw('idqD',[{values:values(s2,1,1000)},{values:values(s2,2,1000)}]);draw('idqQ',[{values:values(s2,3,1000)},{values:values(s2,4,1000)},{values:values(s2,5,1000)}]);
-    if(id)lastLoadedRun=id;if(!targetRun)message(`Registro cargado: ${r1.length} muestras de velocidad/RMS y ${r2.length} de Id/Iq.`,'ok');return true;
-  }catch(e){if(!targetRun)message(e.message||String(e),'error');return false;}
+    const fault=Number(latestValue(r1,8,0));$('mFault').textContent=fault===0?'Sin falla':`Código ${fault}`;
+    $('mCount').textContent=`${Math.min(r1.length,r2.length)} · ${duration.toFixed(1)} s`;
+    draw('speed',[{values:values(s1,1,10)},{values:values(s1,2,10)}],['Velocidad','Referencia'],'rad/s');
+    draw('rms',[{values:values(s1,3,1000)},{values:values(s1,4,1000)},{values:values(s1,5,1000)}],['IA','IB','IC'],'A');
+    draw('idqD',[{values:values(s2,1,1000)},{values:values(s2,2,1000)}],['Id','Id ref'],'A');
+    draw('idqQ',[{values:values(s2,3,1000)},{values:values(s2,4,1000)},{values:values(s2,5,1000)}],['Iq','Iq ref','Iq solic'],'A');
+    message(`Prueba cargada: ${r1.length} muestras en velocidad/RMS y ${r2.length} en Id/Iq. Las claves no se guardaron.`,'ok');
+  }catch(e){message(e.message||String(e),'error');}
   finally{$('loadBtn').disabled=false;}
 }
-function parseMeta(text){const out={};for(const part of String(text||'').split(';')){const i=part.indexOf('=');if(i>0)out[part.slice(0,i).trim()]=part.slice(i+1).trim();}return out;}
-async function sendTalkBack(command){
-  const id=$('talkbackId').value.trim(),key=$('talkbackKey').value.trim();if(!/^\d+$/.test(id)||!key)throw new Error('Ingresa el ID y la API Key de TalkBack.');
-  const form=document.createElement('form');form.method='POST';form.target='talkbackSink';form.action=`https://api.thingspeak.com/talkbacks/${encodeURIComponent(id)}/commands.json`;form.style.display='none';
-  for(const [name,value] of [['api_key',key],['command_string',command]]){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);}document.body.appendChild(form);form.submit();setTimeout(()=>form.remove(),1500);
-}
-function randomToken(){return [...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');}
-async function readRemoteStatus(){
-  const id=$('statusCh').value.trim(),key=$('statusRead').value.trim();if(!/^\d+$/.test(id))throw new Error('Configura el ID del canal de estado.');
-  const url=`https://api.thingspeak.com/channels/${encodeURIComponent(id)}/feeds/last.json?status=true${key?'&api_key='+encodeURIComponent(key):''}`;
-  return fetchJson(url);
-}
-function describeState(code){return ({0:'En reposo',1:'Preparando',2:'Prueba en curso',3:'Subiendo resultados',4:'Prueba terminada',5:'Comando rechazado',6:'Falla',7:'Detenido'})[code]||'Esperando estado';}
-function updateControls(feed){
-  const age=(Date.now()-Date.parse(feed.created_at))/1000,state=Math.round(field(feed,1)??-1),speed=field(feed,4),ref=field(feed,5),remaining=field(feed,3),meta=parseMeta(feed.status),run=(meta.run||'').match(/^r[0-9a-f]{8}$/i)?.[0]||'',online=Number.isFinite(age)&&age<90;
-  latestStatus={feed,age,state,meta,run,online};$('onlineBadge').textContent=online?`En línea · ${Math.max(0,Math.floor(age))} s`:'Sin señal reciente';$('onlineBadge').className='online '+(online?'yes':'no');
-  $('deviceState').textContent=describeState(state);$('deviceSpeed').textContent=speed===null?'—':`${speed.toFixed(1)} rad/s`;$('deviceRef').textContent=ref===null?'—':`${ref.toFixed(1)} rad/s`;
-  if([1,2,3].includes(state)&&remaining!==null){const left=Math.max(0,remaining-Math.max(0,age));$('countdown').textContent=`${Math.ceil(left)} s restantes`;remoteMessage(state===3?'Prueba en curso. El contador se sincroniza con la última actualización del ESP32.':state===1?'El ESP32 aceptó el comando y está calibrando/alineando.':'Prueba terminada; esperando la carga del registro.');}
-  else if(state===4){$('countdown').textContent='Prueba finalizada';remoteMessage('La prueba terminó. Cargando automáticamente las gráficas y mediciones…','ok');}
-  else if(state===5){$('countdown').textContent='Sin prueba iniciada';remoteMessage('El ESP32 rechazó el comando; revisa que esté en reposo, sin falla y con Vbus válido.','error');}
-  else if(state===6){$('countdown').textContent='Prueba detenida por falla';remoteMessage(`El ESP32 reportó falla ${field(feed,6,1)??'desconocida'}.`,'error');}
-  else if(state===7){$('countdown').textContent='Prueba detenida';remoteMessage('Se recibió el paro remoto.');}
-  else{$('countdown').textContent='Listo para iniciar';remoteMessage(online?'ESP32 en reposo.':'La última señal del ESP32 tiene más de 90 s.');}
-  const eligible=[0,4,5,7].includes(state),enoughGap=age>=16,talkbackReady=/^\d+$/.test($('talkbackId').value.trim())&&$('talkbackKey').value.trim().length>0;
-  $('startBtn').disabled=!(online&&eligible&&enoughGap&&talkbackReady&&!pendingStart);$('stopBtn').disabled=!online;
-  if(pendingStart){if(meta.cmd===pendingStart.token&&[1,2,3,4,5,6].includes(state)){pendingStart=null;}else if(Date.now()-pendingStart.sentAt>180000){pendingStart=null;remoteMessage('No llegó confirmación del ESP32 en 3 min; revisa Wi-Fi, TalkBack y el canal de estado.','error');}else{remoteMessage('Comando enviado. Esperando confirmación del ESP32 antes de iniciar la cuenta regresiva…');}}
-  if(pendingStop){if(meta.cmd===pendingStop.token)pendingStop=null;else remoteMessage('Paro remoto enviado. Esperando que el ESP32 lo procese…');}
-  const shouldLoad=(state===4||(state===6&&Number(field(feed,7))===0))&&run&&run!==lastLoadedRun;
-  if(shouldLoad&&!autoLoadBusy){autoLoadBusy=true;load(run).then(ok=>{if(!ok){remoteMessage('Prueba finalizada; esperando que ThingSpeak termine de guardar los resultados.','');setTimeout(()=>{autoLoadBusy=false;},7000);}else{remoteMessage('Resultados cargados automáticamente.','ok');autoLoadBusy=false;}});}
-}
-async function pollRemote(){
-  try{const feed=await readRemoteStatus();if(!feed.created_at)throw new Error('El canal de estado aún no tiene lecturas.');updateControls(feed);}
-  catch(e){$('onlineBadge').textContent='Sin comprobar';$('onlineBadge').className='online';$('deviceState').textContent='—';$('startBtn').disabled=true;$('stopBtn').disabled=true;$('countdown').textContent='—';if(!$('statusCh').value.trim())remoteMessage('Ingresa el ID y la Read API Key del canal de estado.');else remoteMessage(e.message||String(e),'error');}
-}
-function tokenFor(command){return command.split('|').at(-1);}
-$('startBtn').addEventListener('click',async()=>{if(!latestStatus?.online||$('startBtn').disabled)return;const token=randomToken(),issued=Math.floor(Date.now()/1000);pendingStart={token,sentAt:Date.now()};try{await sendTalkBack(`START|${issued}|${token}`);remoteMessage('Solicitud enviada a TalkBack. Esperando la confirmación del ESP32…');}catch(e){pendingStart=null;remoteMessage(e.message||String(e),'error');}});
-$('stopBtn').addEventListener('click',async()=>{if(!latestStatus?.online)return;const token=randomToken();pendingStop={token};try{await sendTalkBack(`STOP|${token}`);remoteMessage('Paro remoto enviado. El ESP32 lo procesará en su siguiente consulta.');}catch(e){pendingStop=null;remoteMessage(e.message||String(e),'error');}});
-$('loadBtn').addEventListener('click',()=>load());
-for(const id of ['statusCh','statusRead','talkbackId','talkbackKey'])$(id).addEventListener('change',pollRemote);
-setInterval(pollRemote,2000);pollRemote();
-window.addEventListener('resize',()=>{if(lastLoadedRun)load(lastLoadedRun);});
+$('loadBtn').addEventListener('click',load);window.addEventListener('resize',()=>{if($('notice').classList.contains('ok'))load();});
 </script>
 </body>
 </html>

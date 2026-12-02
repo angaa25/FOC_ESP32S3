@@ -34,7 +34,6 @@
 #include "esp_attr.h"
 #include "ota_update.h"
 #include "cloud_logger.h"
-#include "remote_control.h"
 
 /* ============================ CONFIGURACION ============================ */
 
@@ -174,12 +173,6 @@ _Static_assert((F_PWM % F_CTRL) == 0, "F_PWM debe ser multiplo de F_CTRL");
 #define SPEED_ZERO_TARGET_RADS 5.0f /* debajo de esto, trata el pot como cero y no energiza */
 #define SPEED_RAMP      50.0f        /* rad/s^2 */
 #define SPEED_RAMP_DOWN 75.0f        /* rad/s^2 */
-#define TEST_PROFILE_ENABLE 1        /* Start ejecuta una prueba automatica; Stop la cancela */
-#define TEST_PROFILE_TARGET_RADS (0.5f * SPEED_MAX_RADS) /* mitad del nominal: 3000 rpm */
-#define TEST_PROFILE_DURATION_MS 30000UL
-#define TEST_PROFILE_RAMP_UP_MS ((uint32_t)(1000.0f * TEST_PROFILE_TARGET_RADS / SPEED_RAMP + 0.5f))
-#define TEST_PROFILE_RAMP_DOWN_MS ((uint32_t)(1000.0f * TEST_PROFILE_TARGET_RADS / SPEED_RAMP_DOWN + 0.5f))
-#define TEST_PROFILE_HOLD_MS (TEST_PROFILE_DURATION_MS - TEST_PROFILE_RAMP_UP_MS - TEST_PROFILE_RAMP_DOWN_MS)
 #define SPEED_TOL_IN    0.5f         /* rad/s */
 #define SPEED_TOL_OUT   2.5f         /* rad/s */
 #define SPEED_AT_TOL_IN_MIN  4.0f    /* tolerancia minima real para declarar velocidad alcanzada [rad/s] */
@@ -597,9 +590,6 @@ static void control_task(void *arg)
     bool     start_after_calib = false;              /* true: la calibracion se pidio al presionar Start */
     float    dir_sign = 1.0f;                        /* +1 / -1: sentido de giro (boton B_dir) */
     ref_state_t ref_state = REF_READY;
-    bool     test_profile_pending = false;
-    bool     test_profile_active = false;
-    int64_t  test_profile_start_us = 0;
 
     const uint32_t CALIB_WARMUP = F_CTRL / 20;       /* 50 ms */
     const uint32_t CALIB_ITERS  = F_CTRL / 5;        /* 200 ms de promedio */
@@ -676,15 +666,9 @@ static void control_task(void *arg)
 
             float pot_raw = clampf(s_adc_val[K_POT] / POT_MAX_COUNTS, 0.0f, 1.0f) * SPEED_MAX_RADS;
             pot_target += POT_ALPHA * (pot_raw - pot_target);
-            remote_command_t remote_command = {0};
-            bool have_remote_command = remote_control_take_command(&remote_command);
-            bool remote_start_event = have_remote_command && remote_command.type == REMOTE_CMD_START;
-            bool remote_stop_event = have_remote_command && remote_command.type == REMOTE_CMD_STOP;
-            bool stop_event = g_cmd_stop || remote_stop_event; g_cmd_stop = false;
-            bool start_event = g_cmd_start || remote_start_event; g_cmd_start = false;
-            if (stop_event) start_event = false; /* STOP remoto/local tiene prioridad */
+            bool stop_event = g_cmd_stop; g_cmd_stop = false;
+            bool start_event = g_cmd_start; g_cmd_start = false;
             bool dir_event = g_cmd_dir; g_cmd_dir = false;
-            bool remote_start_accepted = false;
 
             if (st == ST_FAULT && stop_event) {
                 g_fault = 0; iq_cmd = 0; iq_request = 0; spd_ref = 0;
@@ -695,18 +679,13 @@ static void control_task(void *arg)
             } else if (st == ST_IDLE && start_event && !ota_update_requested() &&
                        !cloud_logger_busy() &&
                        vbus >= VBUS_MIN &&
-                       (TEST_PROFILE_ENABLE || pot_target > SPEED_ZERO_TARGET_RADS)) {
+                       pot_target > SPEED_ZERO_TARGET_RADS) {
                 pi_reset(&pi_id); pi_reset(&pi_iq); pi_reset(&pi_w);
                 speed_d_prev = w_f; speed_d_filt = 0.0f;
                 align_n = 0; iq_cmd = 0; iq_request = 0; spd_ref = 0;
                 calib_n = 0; acc_a = 0; acc_b = 0; start_after_calib = true;
-                test_profile_pending = (TEST_PROFILE_ENABLE != 0);
-                test_profile_active = false;
                 ref_state = REF_RAMPING; st = ST_CALIB;
-                remote_start_accepted = remote_start_event;
             } else if ((st == ST_RUN || st == ST_ALIGN) && stop_event) {
-                test_profile_pending = false;
-                test_profile_active = false;
                 if (st == ST_RUN) ref_state = REF_STOPPING;
                 else {
                     set_duty(0.5f, 0.5f, 0.5f); drv_enable(false);
@@ -716,74 +695,17 @@ static void control_task(void *arg)
                 if (st == ST_RUN && ref_state != REF_READY) ref_state = REF_REVERSING;
                 else dir_sign = -dir_sign;
             }
-            if (remote_start_event)
-                remote_control_start_result(remote_command.id, remote_start_accepted);
 
             /* A velocidad cero no se mantiene el FOC activo: evita que el ruido del encoder
                genere torque alternante y movimiento del rotor. */
-            if (st == ST_RUN && !test_profile_active && pot_target <= SPEED_ZERO_TARGET_RADS &&
+            if (st == ST_RUN && pot_target <= SPEED_ZERO_TARGET_RADS &&
                 ref_state != REF_STOPPING) {
                 ref_state = REF_STOPPING;
             }
 
             float up_step = SPEED_RAMP * TS_W;
             float down_step = SPEED_RAMP_DOWN * TS_W;
-            if (st == ST_FAULT) {
-                test_profile_pending = false;
-                test_profile_active = false;
-            }
-
-            if (test_profile_active && st == ST_RUN) {
-                uint32_t elapsed_ms = (uint32_t)((esp_timer_get_time() - test_profile_start_us) / 1000);
-                float profile_target = dir_sign * TEST_PROFILE_TARGET_RADS;
-                const uint32_t hold_end_ms = TEST_PROFILE_RAMP_UP_MS + TEST_PROFILE_HOLD_MS;
-
-                if (elapsed_ms < TEST_PROFILE_RAMP_UP_MS) {
-                    spd_ref = profile_target * ((float)elapsed_ms / (float)TEST_PROFILE_RAMP_UP_MS);
-                    ref_state = REF_RAMPING;
-                    at_ref_n = lost_ref_n = 0;
-                } else if (elapsed_ms < hold_end_ms) {
-                    spd_ref = profile_target;
-                    float tol_in = fmaxf(SPEED_AT_TOL_IN_MIN,
-                                         fabsf(profile_target) * SPEED_AT_TOL_IN_FRAC);
-                    float tol_out = fmaxf(SPEED_AT_TOL_OUT_MIN,
-                                          fabsf(profile_target) * SPEED_AT_TOL_OUT_FRAC);
-                    if (ref_state == REF_AT_REF) {
-                        if (fabsf(w_f - profile_target) > tol_out) {
-                            if (++lost_ref_n >= (F_SPD * SPEED_LOST_DWELL_MS / 1000)) {
-                                ref_state = REF_RAMPING;
-                                at_ref_n = lost_ref_n = 0;
-                            }
-                        } else {
-                            lost_ref_n = 0;
-                        }
-                    } else if (fabsf(w_f - profile_target) <= tol_in) {
-                        if (++at_ref_n >= (F_SPD * SPEED_AT_DWELL_MS / 1000)) {
-                            ref_state = REF_AT_REF;
-                            at_ref_n = lost_ref_n = 0;
-                        }
-                    } else {
-                        at_ref_n = 0;
-                        ref_state = REF_RAMPING;
-                    }
-                } else if (elapsed_ms < TEST_PROFILE_DURATION_MS) {
-                    uint32_t down_elapsed_ms = elapsed_ms - hold_end_ms;
-                    float remaining = 1.0f - (float)down_elapsed_ms / (float)TEST_PROFILE_RAMP_DOWN_MS;
-                    spd_ref = profile_target * clampf(remaining, 0.0f, 1.0f);
-                    ref_state = REF_STOPPING;
-                    at_ref_n = lost_ref_n = 0;
-                } else {
-                    spd_ref = 0.0f;
-                    iq_cmd = iq_request = 0.0f;
-                    pi_reset(&pi_id); pi_reset(&pi_iq); pi_reset(&pi_w);
-                    speed_d_prev = w_f; speed_d_filt = 0.0f;
-                    set_duty(0.5f, 0.5f, 0.5f);
-                    drv_enable(false);
-                    st = ST_IDLE;
-                    ref_state = REF_READY;
-                    test_profile_active = false;
-                }
-            } else switch (ref_state) {
+            switch (ref_state) {
             case REF_READY: spd_ref = 0.0f; break;
             case REF_RAMPING:
                 if (st == ST_RUN) {
@@ -953,11 +875,6 @@ static void control_task(void *arg)
                     pi_reset(&pi_id); pi_reset(&pi_iq); pi_reset(&pi_w);
                     speed_d_prev = 0.0f; speed_d_filt = 0.0f;
                     st = ST_RUN;
-                    if (test_profile_pending) {
-                        test_profile_pending = false;
-                        test_profile_active = true;
-                        test_profile_start_us = esp_timer_get_time();
-                    }
                 }
             } else {
                 id_ref = 0.0f; iq_ref = iq_cmd;
@@ -1093,9 +1010,6 @@ static void telemetry_task(void *arg)
         };
         cloud_logger_update((g_state == ST_IDLE || g_state == ST_FAULT) &&
                             fabsf(g_speed) < 5.0f, &cloud_sample);
-        remote_control_update(g_state, g_speed, g_sref, g_fault,
-                              cloud_logger_busy(), ota_update_requested(),
-                              cloud_logger_run_id());
         (void)n;
     }
 }
@@ -1145,5 +1059,4 @@ void app_main(void)
     xTaskCreatePinnedToCore(waveform_tx_task, "wave_tx", 4096, NULL, 4, NULL, 0);
     ota_update_start();
     cloud_logger_start();
-    remote_control_start();
 }
