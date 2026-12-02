@@ -32,7 +32,6 @@
 #include "esp_timer.h"
 #include "esp_log.h"
 #include "esp_attr.h"
-#include "ota_update.h"
 
 /* ============================ CONFIGURACION ============================ */
 
@@ -674,7 +673,7 @@ static void control_task(void *arg)
                 speed_d_prev = w_f; speed_d_filt = 0.0f;
                 set_duty(0.5f, 0.5f, 0.5f); drv_enable(true);
                 st = ST_IDLE; ref_state = REF_READY;
-            } else if (st == ST_IDLE && start_event && !ota_update_requested() &&
+            } else if (st == ST_IDLE && start_event &&
                        vbus >= VBUS_MIN &&
                        pot_target > SPEED_ZERO_TARGET_RADS) {
                 pi_reset(&pi_id); pi_reset(&pi_iq); pi_reset(&pi_w);
@@ -917,8 +916,6 @@ static void control_task(void *arg)
         /* ---------- Variables para telemetria ---------- */
         g_state = (uint32_t)st;
         g_ref_state = (uint32_t)ref_state;
-        ota_update_set_motor_safe(st == ST_IDLE && fabsf(w_f) < 5.0f);
-        if (st == ST_IDLE && fabsf(w_f) < 5.0f) ota_update_mark_boot_ok();
         g_off_a = off_a; g_off_b = off_b;
         g_sref = spd_tgt; g_ia = ia; g_ib = ib; g_ic = ic;
         g_speed = w_f; g_theta = th; g_vbus = vbus; g_temp = temp;
@@ -1041,5 +1038,4 @@ void app_main(void)
     xTaskCreatePinnedToCore(control_task, "ctrl", 4096, NULL, configMAX_PRIORITIES - 1, &s_ctrl_task, 1);
     xTaskCreatePinnedToCore(telemetry_task, "telem", 4096, NULL, 3, NULL, 0);
     xTaskCreatePinnedToCore(waveform_tx_task, "wave_tx", 4096, NULL, 4, NULL, 0);
-    ota_update_start();
 }

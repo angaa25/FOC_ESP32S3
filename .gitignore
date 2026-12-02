@@ -26,7 +26,6 @@ build/
 
 # ESP-IDF specific build outputs
 *.bin
-!ota/*.bin
 wifi_nvs.bin
 wifi_credentials.csv
 *.elf
