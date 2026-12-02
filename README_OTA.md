@@ -6,17 +6,15 @@ OTA actualiza el firmware, no proporciona control remoto de Start/Stop ni de vel
 
 ## Primera instalación (una vez por USB)
 
-El firmware que ya está en la placa usa una sola partición de aplicación, por lo que no puede recibir esta primera OTA. Para demostrar la descarga OTA, el repositorio conserva una imagen inicial `ota/FOC_ESP32S3_bootstrap_v1.bin` (versión 1) y publica `ota/FOC_ESP32S3.bin` como versión 2. La inicial se instala una sola vez por USB; después, al conectarse al Wi-Fi, la placa descargará v2 cuando esté parada.
-
-Abre la carpeta del proyecto en VS Code con la extensión ESP-IDF y, en su terminal ESP-IDF:
+El firmware que ya está en la placa usa una sola partición de aplicación, por lo que no puede recibir esta primera OTA. Abre la carpeta del proyecto en VS Code con la extensión ESP-IDF y, en su terminal ESP-IDF:
 
 ```powershell
 idf.py set-target esp32s3
 idf.py build
-python -m esptool --chip esp32s3 --port COM15 --baud 460800 write-flash --flash-mode dio --flash-size 4MB --flash-freq 80m 0x0 build\bootloader\bootloader.bin 0x8000 build\partition_table\partition-table.bin 0xe000 build\ota_data_initial.bin 0x10000 ota\FOC_ESP32S3_bootstrap_v1.bin
+idf.py -p COM15 flash
 ```
 
-Sustituye `COM15` por el puerto real. El comando instala tabla de particiones, bootloader y la imagen inicial v1. La tabla nueva requiere dos ranuras OTA; el flasheo por USB puede borrar la configuración NVS existente.
+Sustituye `COM15` por el puerto real. La tabla nueva requiere dos ranuras OTA; el flasheo por USB puede borrar la configuración NVS existente.
 
 ## Guardar las credenciales localmente
 
@@ -44,7 +42,7 @@ Después reinicia. Al llegar a reposo, el firmware confirma la imagen y conecta 
 4. Cambia `ota/version.txt` al mismo entero que `OTA_FW_VERSION`.
 5. Sube los cambios al branch `main`. El ESP32 verificará la nueva versión y esperará a que el motor esté en reposo.
 
-La primera instalación usa `ota/FOC_ESP32S3_bootstrap_v1.bin`; al provisionar Wi-Fi, la placa encuentra v2 en GitHub y ejecuta una actualización OTA estando en reposo.
+La primera instalación publicada también queda en `ota/FOC_ESP32S3.bin`, versión 1. Como la placa debe recibirla inicialmente por USB, no se ejecuta OTA contra sí misma.
 
 ## Seguridad y límites
 
