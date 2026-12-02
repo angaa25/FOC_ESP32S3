@@ -6,7 +6,7 @@ OTA actualiza el firmware, no proporciona control remoto de Start/Stop ni de vel
 
 ## Primera instalación (una vez por USB)
 
-El firmware que ya está en la placa usa una sola partición de aplicación, por lo que no puede recibir esta primera OTA. Para demostrar la descarga OTA, el repositorio conserva una imagen inicial `ota/FOC_ESP32S3_bootstrap_v1.bin` (versión 1) y publica `ota/FOC_ESP32S3.bin` como versión 3. La inicial se instala una sola vez por USB; después, al conectarse al Wi-Fi, la placa descargará las versiones nuevas cuando esté parada.
+El firmware que ya está en la placa usa una sola partición de aplicación, por lo que no puede recibir esta primera OTA. Para demostrar la descarga OTA, el repositorio conserva una imagen inicial `ota/FOC_ESP32S3_bootstrap_v1.bin` (versión 1) y publica `ota/FOC_ESP32S3.bin` como versión 2. La inicial se instala una sola vez por USB; después, al conectarse al Wi-Fi, la placa descargará v2 cuando esté parada.
 
 Abre la carpeta del proyecto en VS Code con la extensión ESP-IDF y, en su terminal ESP-IDF:
 
@@ -43,7 +43,7 @@ Después reinicia. Al llegar a reposo, el firmware confirma la imagen y conecta 
 3. Copia `build/FOC.bin` a `ota/FOC_ESP32S3.bin` y a una ruta nueva `ota/releases/vN/FOC_ESP32S3.bin` (N es la versión).
 4. Sube los cambios al branch `main`. El ESP32 verificará la versión nueva y esperará a que el motor esté en reposo.
 
-La primera instalación usa `ota/FOC_ESP32S3_bootstrap_v1.bin`; al provisionar Wi-Fi, la placa encuentra v3 en GitHub y ejecuta una actualización OTA estando en reposo.
+La primera instalación usa `ota/FOC_ESP32S3_bootstrap_v1.bin`; al provisionar Wi-Fi, la placa encuentra v2 en GitHub y ejecuta una actualización OTA estando en reposo.
 
 ## Seguridad y límites
 
@@ -51,7 +51,3 @@ La primera instalación usa `ota/FOC_ESP32S3_bootstrap_v1.bin`; al provisionar W
 - La descarga usa HTTPS y el bundle de certificados de ESP-IDF. No desactives la validación TLS.
 - El repositorio contiene el firmware compilado, pero no las credenciales ni el `sdkconfig` local.
 - Para probar, mantén desconectada la carga mecánica y confirma primero la parada y el giro libre. Una actualización remota no equivale a una parada de emergencia.
-
-## Registro de pruebas FOC en ThingSpeak
-
-El firmware v3 registra tendencias en dos canales privados y sube los datos después de detener el motor. Consulta [README_CLOUD.md](README_CLOUD.md) para configurar ThingSpeak y usar el panel web. La interfaz se publica en `https://angaa25.github.io/FOC_ESP32S3/`.
